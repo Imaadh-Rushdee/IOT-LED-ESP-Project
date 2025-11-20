@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>RGB LED Control</title>
+
+<style>
+  body {
+    background: #000;
+    color: #fff;
+    text-align: center;
+    font-family: Arial;
+    padding-top: 40px;
+  }
+  h1 { color: #00e5ff; }
+
+  .btn {
+    padding: 12px 22px;
+    margin: 12px;
+    border-radius: 6px;
+    font-size: 18px;
+    cursor: pointer;
+    border: none;
+  }
+
+  .r-on { background: red; color: #fff; }
+  .r-off { background: #440000; color: #fff; }
+
+  .g-on { background: #00ff55; color: #000; }
+  .g-off { background: #003300; color: #fff; }
+
+  .b-on { background: #008cff; color: #fff; }
+  .b-off { background: #001a33; color: #fff; }
+
+  #status {
+    font-size: 22px;
+    margin-top: 20px;
+    font-weight: bold;
+  }
+
+  .row {
+    display: flex;
+    justify-content: center;
+    gap: 40px;
+  }
+</style>
+</head>
+<body>
+
+<h1>RGB LED Control Panel 🌈</h1>
+
+<div id="status">Checking Firebase...</div>
+
+<br><br>
+
+<!-- RED ROW -->
+<div class="row">
+  <button class="btn r-on" onclick="setLED('r',1)">RED ON 🔴</button>
+  <button class="btn r-off" onclick="setLED('r',0)">RED OFF ⚫</button>
+</div>
+
+<!-- GREEN ROW -->
+<div class="row">
+  <button class="btn g-on" onclick="setLED('g',1)">GREEN ON 🟢</button>
+  <button class="btn g-off" onclick="setLED('g',0)">GREEN OFF ⚫</button>
+</div>
+
+<!-- BLUE ROW -->
+<div class="row">
+  <button class="btn b-on" onclick="setLED('b',1)">BLUE ON 🔵</button>
+  <button class="btn b-off" onclick="setLED('b',0)">BLUE OFF ⚫</button>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+  import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-database.js";
+
+  const firebaseConfig = {
+  apiKey: "AIzaSyBhrUhebpK99l3lO9txIZ9yvdb58PKzqs4",
+  authDomain: "led-light-f3ae7.firebaseapp.com",
+  databaseURL: "https://led-light-f3ae7-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "led-light-f3ae7",
+  storageBucket: "led-light-f3ae7.firebasestorage.app",
+  messagingSenderId: "276328448200",
+  appId: "1:276328448200:web:98cb0d3f6d919288ea65fd",
+  measurementId: "G-B9YGKTKKCL"
+};
+
+  const app = initializeApp(firebaseConfig);
+  const db  = getDatabase(app);
+
+  const statusText = document.getElementById("status");
+
+  // --- Firebase .info/connected listener ---
+  onValue(ref(db, ".info/connected"), snap => {
+    if (snap.val() === true) {
+      statusText.textContent = "Firebase Connected ✔";
+      statusText.style.color = "#00ff55";
+    } else {
+      statusText.textContent = "Firebase Not Connected ❌";
+      statusText.style.color = "red";
+    }
+  });
+
+  // --- Write LED Value ---
+  window.setLED = function(color, state) {
+    set(ref(db, led/state/${color}), state)
+      .then(() => console.log(SET led/state/${color} = ${state}))
+      .catch(err => console.error("Write error:", err));
+  };
+
+</script>
+</body>
+</html>
